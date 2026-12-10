@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regular Reader | Coming soon</title>
+  <meta name="description" content="Regular Reader is coming soon. Leave your email to be notified at launch.">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; background: #111; color: #3a3a3a; }
+    .photos { display: grid; grid-template-columns: 1fr 1fr; height: 100vh; height: 100dvh; }
+    .photos img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
+    .photos img:first-child { object-position: 50% 65%; }
+    .photos img:last-child  { object-position: 50% 70%; }
+    @media (max-width: 700px) { .photos { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.15); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+                opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+    .menu { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); width: min(440px, calc(100% - 24px));
+            max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow: auto; background: #fff; border-radius: 20px; }
+    .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; height: 56px; padding: 0 18px; }
+    .tab { font: 400 14px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: -.01em;
+           color: inherit; background: none; border: 0; padding: 12px 0; cursor: pointer; justify-self: start; }
+    .tab:last-child { justify-self: end; }
+    .tab[aria-expanded="true"] { color: #9a9a9a; }
+    .name { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; }
+    .panel { border-top: 1px solid #e6e6e6; padding: 20px 20px 18px; font-size: 12px; }
+    p  { line-height: 1.5; margin-bottom: 14px; }
+    .panel a { color: inherit; font-size: inherit; text-underline-offset: 3px; }
+    .panel p:last-child { margin-bottom: 0; }
+    .waitlist { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+                display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .pill { display: flex; align-items: center; width: 118px; height: 28px; background: #fff; border-radius: 99px; overflow: hidden;
+            transition: width .3s ease; }
+    .waitlist.open .pill { width: min(260px, calc(100vw - 24px)); }
+    .pill:focus-within { box-shadow: 0 0 0 1.5px #3a3a3a; }
+    .join, .pill input, .send { font: inherit; font-size: 12px; line-height: 1; color: #3a3a3a; background: none; border: 0; outline: none; }
+    .join { flex: 1; height: 100%; white-space: nowrap; cursor: pointer; }
+    .pill input { flex: 1; min-width: 0; height: 100%; padding: 0 6px 0 14px; }
+    .pill input::placeholder { color: #777; }
+    .send { height: 100%; padding: 0 14px 0 8px; cursor: pointer; }
+    .waitlist .note { margin: 0; white-space: nowrap; font-size: 12px; line-height: 1; background: #fff; border-radius: 99px; padding: 6px 10px; }
+    .waitlist:not(.open) .pill input, .waitlist:not(.open) .send, .waitlist:not(.open) .note { display: none; }
+    .waitlist.open .join { display: none; }
+    @media (pointer: coarse) { .pill input { font-size: 16px; } } /* stops iOS zooming in on focus */
+    body.open .backdrop { opacity: 1; visibility: visible; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  </style>
+</head>
+<body>
+
+  <main>
+    <div class="photos">
+      <img src="image1.jpg" alt="Reading corner with a magazine rack and leather armchair">
+      <img src="image2.jpg" alt="Stack of vintage magazines under an atlas">
+    </div>
+
+    <!-- Replace YOUR_FORM_ID with the ID of your Kit form -->
+    <form class="waitlist" id="waitlist" action="https://app.kit.com/forms/YOUR_FORM_ID/subscriptions" method="post">
+      <div class="pill">
+        <button class="join" id="join" type="button">Join the waitlist</button>
+        <label for="email" class="sr-only">Email address</label>
+        <input id="email" type="email" name="email_address" placeholder="Your email" autocomplete="email" required>
+        <button class="send" type="submit" aria-label="Submit">Submit</button>
+      </div>
+    </form>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <nav class="menu" aria-label="Main">
+      <div class="bar">
+        <button class="tab" type="button" aria-expanded="false" aria-controls="about">About</button>
+        <h1 class="name">Regular Reader</h1>
+        <button class="tab" type="button" aria-expanded="false" aria-controls="research">Research</button>
+      </div>
+
+      <div class="panel" id="about" hidden>
+        <p>Regular Reader will (very soon) be a place to organise your magazine collection, keep track of your reading list and discover your next favourite title.</p>
+        <p>You probably like to keep up with the ideas, people and conversations shaping the world around you. And being cultured has a lot to do with staying curious.</p>
+        <p>At Regular Reader, you can discover magazines through recommendations from editors, creatives, brands and studios. A thoughtful way to find titles you might not have come across otherwise.</p>
+        <p>All before getting to the really good part: sitting down and reading a really good magazine.</p>
+        <p>Coming soon to iOS, Android and web.</p>
+      </div>
+
+      <div class="panel" id="research" hidden>
+        <p>Regular Reader is being shaped by the insights and feedback of magazine enthusiasts, editors, designers, and publishers.</p>
+        <p>Explore our research initiatives below and share your knowledge to help us make the platform a more intuitive place to track and discover magazines.</p>
+        <p>Current initiatives waiting for your feedback:</p>
+        <p>What do you think about when you think about magazine categories?<br>
+          <!-- Replace # with the link to the card sorting study -->
+          <a href="#">Sort the cards</a></p>
+      </div>
+
+    </nav>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    function show(id) {
+      tabs.forEach(t => {
+        const on = t.getAttribute('aria-controls') === id;
+        t.setAttribute('aria-expanded', on);
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      document.body.classList.toggle('open', Boolean(id));
+      document.querySelector('.menu').scrollTop = 0;
+    }
+    tabs.forEach(t => t.addEventListener('click', () =>
+      show(t.getAttribute('aria-expanded') === 'true' ? null : t.getAttribute('aria-controls'))));
+    document.getElementById('backdrop').addEventListener('click', () => show(null));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') show(null); });
+
+    const waitlist = document.getElementById('waitlist');
+    function showSignup(on) {
+      waitlist.classList.toggle('open', on);
+      if (on) document.getElementById('email').focus();
+    }
+    document.getElementById('join').addEventListener('click', () => showSignup(true));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') showSignup(false); });
+    document.querySelector('.photos').addEventListener('click', () => showSignup(false));
+  </script>
+
+</body>
+</html>
