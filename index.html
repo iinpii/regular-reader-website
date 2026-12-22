@@ -8,11 +8,18 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; background: #111; color: #3a3a3a; }
-    .photos { display: grid; grid-template-columns: 1fr 1fr; height: 100vh; height: 100dvh; }
-    .photos img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
-    .photos img:first-child { object-position: 50% 65%; }
-    .photos img:last-child  { object-position: 50% 70%; }
-    @media (max-width: 700px) { .photos { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+    /* Slideshow: two panels side by side (stacked on phones). Every 3s the current pair rises like a curtain, bottom to top,, revealing the next. */
+    .photos { position: relative; isolation: isolate; overflow: hidden; height: 100vh; height: 100dvh; background: #111; }
+    .slide { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; visibility: hidden; }
+    .slide.current { visibility: visible; z-index: 2; }
+    .slide.next    { visibility: visible; z-index: 1; }
+    .panel { overflow: hidden; will-change: transform; transition: transform 1s cubic-bezier(.77, 0, .18, 1); }
+    .slide.reset .panel { transition: none; }
+    .panel img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
+    .slide.opening .panel { transform: translateY(-100%); } /* curtain rises from bottom to top */
+    @media (max-width: 700px) {
+      .slide { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    }
 
     .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.15); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
                 opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
@@ -51,9 +58,16 @@
 <body>
 
   <main>
-    <div class="photos">
-      <img src="image1.jpg" alt="Reading corner with a magazine rack and leather armchair">
-      <img src="image2.jpg" alt="Stack of vintage magazines under an atlas">
+    <!-- To add more photos, copy one of the .slide blocks below and change the file names. Each slide is a pair. -->
+    <div class="photos" id="photos">
+      <div class="slide">
+        <div class="panel"><img src="image1.jpg" style="object-position: 50% 65%" alt="Reading corner with a magazine rack and leather armchair"></div>
+        <div class="panel"><img src="image2.jpg" style="object-position: 50% 70%" alt="Stack of vintage magazines under an atlas"></div>
+      </div>
+      <div class="slide">
+        <div class="panel"><img src="image2.jpg" style="object-position: 50% 10%" alt="Vintage atlas and magazines"></div>
+        <div class="panel"><img src="image1.jpg" style="object-position: 50% 10%" alt="Window and side table in a reading corner"></div>
+      </div>
     </div>
 
     <!-- Replace YOUR_FORM_ID with the ID of your Kit form -->
@@ -119,6 +133,40 @@
     document.getElementById('join').addEventListener('click', () => showSignup(true));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') showSignup(false); });
     document.querySelector('.photos').addEventListener('click', () => showSignup(false));
+  </script>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const n = slides.length;
+      let i = 0;
+      slides[0].classList.add('current');
+      if (n < 2 || reduceMotion) return;
+      slides[1].classList.add('next');
+
+      const OPEN_MS = 1000, HOLD_MS = 2000; // 3 seconds per slide in total
+
+      function advance() {
+        const cur = slides[i], nxt = slides[(i + 1) % n];
+        cur.classList.add('opening');
+        setTimeout(() => {
+          cur.classList.add('reset');
+          cur.classList.remove('current', 'opening');
+          nxt.classList.remove('next');
+          nxt.classList.add('current');
+          i = (i + 1) % n;
+          slides[(i + 1) % n].classList.add('next');
+          cur.offsetWidth; // apply the reset before transitions are switched back on
+          cur.classList.remove('reset');
+          schedule(HOLD_MS);
+        }, OPEN_MS + 50);
+      }
+      function schedule(ms) {
+        setTimeout(() => { document.hidden ? schedule(500) : advance(); }, ms);
+      }
+      schedule(HOLD_MS);
+    })();
   </script>
 
 </body>
